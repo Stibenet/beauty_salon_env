@@ -1,0 +1,21 @@
+spring:
+  datasource:
+    # Используем H2 для тестов - встроенная памяти база данных
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: sa
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: create-drop # Создаёт схему при старте теста, удаляет при завершении
+    show-sql: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+  sql:
+    init:
+      mode: always # (опционально) инициализирует schema.sql/data.sql если есть
+# ... остальные настройки, если отличаются для тестов
+app:
+  jwtSecret: yourSecretKeyForHS512ShouldBeAtLeast512BitsLongAndSecurelyGeneratedAndStored
+  jwtExpirationInMs: 604800000

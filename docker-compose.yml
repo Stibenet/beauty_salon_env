@@ -1,0 +1,42 @@
+services:
+  # База данных PostgreSQL
+  db:
+    image: postgres:14-alpine
+    container_name: beauty_salon_db_dev
+    environment:
+      POSTGRES_DB: beauty_salon # <-- Контейнер PostgreSQL создаст эту базу
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: Ff!12638696
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data # Используем именованный том
+    # Добавляем healthcheck для db
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d beauty_salon"] # Проверяем готовность и существование БД
+      interval: 5s
+      timeout: 5s
+      retries: 10 # Увеличим retries, чтобы дать больше времени на создание БД
+
+  # Веб-приложение Spring Boot
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: beauty_salon_app_dev
+    ports:
+      - "8080:8080"
+    depends_on:
+      db:
+        condition: service_healthy # Ждать, пока db не станет healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/beauty_salon
+      SPRING_DATASOURCE_USERNAME: postgres
+      SPRING_DATASOURCE_PASSWORD: Ff!12638696
+      SPRING_JPA_HIBERNATE_DDL_AUTO: update # Или validate
+      APP_JWTSECRET: yourSecretKeyForHS512ShouldBeAtLeast512BitsLongAndSecurelyGeneratedAndStored
+      APP_JWTEXPIRATIONINMS: 604800000
+
+volumes:
+  postgres_data: # Имя тома (без подчеркивания внутри, это более распространённый стиль)
